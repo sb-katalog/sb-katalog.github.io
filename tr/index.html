@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soieries du Boudoir Katalog</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap">
+<style>
+/* VOICE: quiet, formal, a collector's house
+   IDEA: the printed catalogue itself, lying open on a dark velvet table
+   PICTURE: the book, as large as the screen allows, pages turning by hand
+   COLOUR and TYPE: boudoir burgundy ground, ivory ink, Cormorant + Jost
+   LAYOUT: slim top line, book centred, controls below */
+:root{color-scheme:dark;--bg:#2a0f13;--bg2:#3a151b;--ink:#f1e8e2;--mute:#bfa9a6;--line:rgba(241,232,226,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 40%,var(--bg2),var(--bg) 70%);color:var(--ink);font:15px/1.5 Jost,"Helvetica Neue",Arial,sans-serif;overflow:hidden;
+  padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 4px 8px;flex:none}
+h1{font:500 22px/1.1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.01em}
+h1 em{color:#e3b5a4}
+.lang{font-size:13px;color:var(--mute)}
+main{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+#book{display:none}
+#book .pg{background:#111}
+#book .pg img{width:100%;height:100%;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mute);font-size:14px}
+#bar{width:min(260px,60vw);height:2px;background:var(--line)}#bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+footer{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 0 16px}
+footer button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;width:44px;height:44px;cursor:pointer;font-size:18px}
+footer button:hover{background:rgba(255,255,255,.06)}
+footer button:focus-visible{outline:2px solid #e3b5a4;outline-offset:2px}
+footer button:disabled{opacity:.35;cursor:default}
+#count{min-width:92px;text-align:center;font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.hint{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:12px;color:var(--mute);opacity:.8;pointer-events:none}
+@media(max-width:600px){h1{font-size:19px}.lang{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Soieries du Boudoir · <em>Katalog</em></h1><span class="lang">Türkçe baskı</span></header>
+<main>
+  <div id="load"><span id="lt">Katalog açılıyor…</span><div id="bar"><i></i></div></div>
+  <div id="book"></div>
+  <div class="hint" id="hint">Sayfanın köşesini sürükleyin ya da okları kullanın</div>
+</main>
+<footer>
+  <button id="first" aria-label="İlk sayfa">«</button>
+  <button id="prev" aria-label="Önceki sayfa">‹</button>
+  <span id="count">1 / 74</span>
+  <button id="next" aria-label="Sonraki sayfa">›</button>
+  <button id="last" aria-label="Son sayfa">»</button>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script>
+{
+const N=74, W0=1132, H0=1476;
+const srcs=Array.from({length:N},(_,i)=>'pages/'+String(i+1).padStart(3,'0')+'.jpg');
+const book=document.getElementById('book'), bar=document.querySelector('#bar i'), count=document.getElementById('count');
+let loaded=0;
+const imgs=srcs.map(s=>{const im=new Image();im.decoding='async';im.alt='';im.onload=im.onerror=()=>{loaded++;bar.style.width=(loaded/N*100)+'%';};im.src=s;return im;});
+book.innerHTML=srcs.map((s,i)=>'<div class="pg"'+(i===0||i===N-1?' data-density="hard"':'')+'><img src="'+s+'" alt="'+(i+1)+'"></div>').join('');
+function fit(){
+  const m=document.querySelector('main').getBoundingClientRect();
+  const portrait=m.width<700;
+  const perW=portrait?m.width:m.width/2;
+  let h=Math.min(m.height-8,perW*H0/W0); let w=h*W0/H0;
+  return {w:Math.floor(w),h:Math.floor(h),portrait};
+}
+function start(){
+  const f=fit();
+  book.style.display='block';
+  const pf=new St.PageFlip(book,{width:f.w,height:f.h,size:'fixed',showCover:true,usePortrait:f.portrait,maxShadowOpacity:.45,mobileScrollSupport:false,flippingTime:850,drawShadow:true,autoSize:false});
+  pf.loadFromHTML(book.querySelectorAll('.pg'));
+  const upd=()=>{const i=pf.getCurrentPageIndex();const o=pf.getOrientation();
+    let txt;if(o==='landscape'&&i>0&&i<N-1){txt=(i+1)+'–'+Math.min(i+2,N)+' / '+N}else txt=(i+1)+' / '+N;
+    count.textContent=txt;
+    document.getElementById('prev').disabled=document.getElementById('first').disabled=i===0;
+    document.getElementById('next').disabled=document.getElementById('last').disabled=i>=N-(o==='landscape'?2:1);};
+  pf.on('flip',()=>{upd();document.getElementById('hint').style.display='none';});
+  pf.on('changeOrientation',upd);
+  document.getElementById('prev').onclick=()=>pf.flipPrev();
+  document.getElementById('next').onclick=()=>pf.flipNext();
+  document.getElementById('first').onclick=()=>pf.turnToPage(0)||upd();
+  document.getElementById('last').onclick=()=>{pf.turnToPage(N-1);upd();};
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pf.flipNext();if(e.key==='ArrowLeft')pf.flipPrev();});
+  let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const i=pf.getCurrentPageIndex();const g=fit();if(g.portrait!==f.portrait||Math.abs(g.w-f.w)>20){location.hash='';sessionStorage&&(()=>{try{sessionStorage.setItem('pg',i)}catch(e){}})();location.reload();}},300);});
+  try{const s=+sessionStorage.getItem('pg');if(s>0)pf.turnToPage(s);sessionStorage.removeItem('pg');}catch(e){}
+  document.getElementById('load').style.display='none';
+  upd();
+}
+const ready=()=>typeof St!=='undefined';
+const wait=setInterval(()=>{if(ready()&&loaded>=Math.min(6,N)){clearInterval(wait);start();}},100);
+setTimeout(()=>{if(!ready()){document.getElementById('lt').textContent='Katalog yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.';}},15000);
+}
+</script>
+</body>
+</html>
