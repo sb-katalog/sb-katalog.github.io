@@ -2,26 +2,30 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Soieries du Boudoir · Katalog</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap">
 <style>
-:root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px 16px;background:radial-gradient(120% 90% at 50% 40%,#3a151b,#2a0f13 70%);color:#f1e8e2;font:16px/1.5 Jost,"Helvetica Neue",Arial,sans-serif;text-align:center}
-img{width:min(220px,55vw);height:auto;box-shadow:0 18px 40px rgba(0,0,0,.45)}
-h1{font:500 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:0}
-.btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-a{color:#f1e8e2;text-decoration:none;border:1px solid rgba(241,232,226,.35);border-radius:999px;padding:12px 26px;min-width:150px}
-a:hover,a:focus-visible{background:rgba(255,255,255,.08);outline:none}
-.links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.links a{border-color:rgba(241,232,226,.2);font-size:14px;letter-spacing:.04em;padding:9px 20px;min-width:0;color:rgba(241,232,226,.85)}
+html,body{height:100%;margin:0}
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:32px 20px;
+  background:#8e1119 url("bg.jpg") center/cover no-repeat;color:#f3e9dc;font:400 15px/1.2 Jost,"Helvetica Neue",Arial,sans-serif}
+.stack{display:grid;grid-template-columns:max-content;justify-items:stretch;gap:14px;text-align:center}
+.key{justify-self:center;width:auto;height:clamp(46px,7vh,64px);margin-bottom:10px}
+.logo{display:block;width:0;min-width:100%;height:auto;margin-bottom:22px}
+.stack a{display:block;padding:14px 28px;border:1px solid rgba(243,233,220,.7);color:inherit;text-decoration:none;letter-spacing:.08em;font-size:15px;transition:background-color .2s}
+.stack a:hover,.stack a:focus-visible{background:rgba(243,233,220,.12);outline:none}
+@media(max-width:380px){.stack a{font-size:14px;padding:13px 20px;letter-spacing:.05em}}
 </style>
 </head>
 <body>
-<img src="cover.jpg" alt="Soieries du Boudoir">
-<h1>Soieries du Boudoir</h1>
-<div class="btns"><a href="tr/">Türkçe katalog</a><a href="en/">English catalogue</a></div>
-<div class="links"><a href="https://soieriesduboudoir.com">soieriesduboudoir.com</a><a href="https://www.instagram.com/soieriesduboudoir/">@soieriesduboudoir</a></div>
+<div class="stack">
+  <img class="key" src="key-cream.png" alt="">
+  <img class="logo" src="logo-cream.png" alt="Soieries du Boudoir">
+  <a href="tr/">Türkçe Katalog</a>
+  <a href="en/">English Catalogue</a>
+  <a href="https://soieriesduboudoir.com">soieriesduboudoir.com</a>
+  <a href="https://www.instagram.com/soieriesduboudoir/">@soieriesduboudoir</a>
+</div>
 </body>
 </html>
